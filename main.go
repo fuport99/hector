@@ -103,45 +103,42 @@ func main() {
 	sellPos := waitKeyPress(vkF7)
 	fmt.Printf("   -> Кнопка 'Продать' запомнена: X=%d, Y=%d\n\n", sellPos.X, sellPos.Y)
 
-	fmt.Printf("Готово! В окне Dota 2 зажми F8 (покупает по %d шт. и продаёт). Ctrl+C для выхода.\n", buyCount)
+	fmt.Printf("Готово! В окне Dota 2 нажми или зажми F8 (покупает %d шт., продаёт и возвращает мышь). Ctrl+C для выхода.\n", buyCount)
 
 	for {
 		if isDotaActive() && isKeyDown(triggerKey) {
 			origPos := getCursorPos()
 
-			for isDotaActive() && isKeyDown(triggerKey) {
-				// 1. Покупаем серию из 10 штук
-				setCursorPos(buyPos)
-				time.Sleep(15 * time.Millisecond)
+			// 1. Покупаем 10 штук
+			setCursorPos(buyPos)
+			time.Sleep(15 * time.Millisecond)
 
-				bought := 0
-				for i := 0; i < buyCount; i++ {
-					if !isDotaActive() || !isKeyDown(triggerKey) {
-						break
-					}
-					clickRight()
-					bought++
-					time.Sleep(25 * time.Millisecond)
+			for i := 0; i < buyCount; i++ {
+				if !isDotaActive() {
+					break
 				}
-
-				// 2. Продаём всё, что успели купить за этот заход
-				if bought > 0 && isDotaActive() {
-					time.Sleep(100 * time.Millisecond)
-
-					setCursorPos(slotPos)
-					time.Sleep(15 * time.Millisecond)
-					clickRight()
-					time.Sleep(70 * time.Millisecond)
-
-					setCursorPos(sellPos)
-					time.Sleep(15 * time.Millisecond)
-					clickLeft()
-					time.Sleep(80 * time.Millisecond)
-				}
+				clickRight()
+				time.Sleep(25 * time.Millisecond)
 			}
 
-			// Возврат курсора на место
+			// 2. Продаём всё купленное
+			if isDotaActive() {
+				time.Sleep(100 * time.Millisecond)
+
+				setCursorPos(slotPos)
+				time.Sleep(15 * time.Millisecond)
+				clickRight()
+				time.Sleep(70 * time.Millisecond)
+
+				setCursorPos(sellPos)
+				time.Sleep(15 * time.Millisecond)
+				clickLeft()
+				time.Sleep(40 * time.Millisecond)
+			}
+
+			// 3. Возвращаем мышь туда, где она была перед запуском
 			setCursorPos(origPos)
+			time.Sleep(60 * time.Millisecond)
 		}
 
 		time.Sleep(10 * time.Millisecond)
